@@ -16,7 +16,7 @@ Andrew Rabinovich
 We provide a [Colab Notebook](https://colab.research.google.com/drive/19_kJSkrQqPhQGIWpEpbZlk48b8p5ZRTO?usp=sharing) to try inference.
 
 ## Installation
-We provide a docker image `Docker/Dockerfile` with all the dependencies.
+We provide a Docker image `Docker/Dockerfile` with all the dependencies.
 
 Or you can install them yourself:
 ```
@@ -30,7 +30,7 @@ pip install \
   pyrender>=0.1.43
 python -m pip install detectron2 -f https://dl.fbaipublicfiles.com/detectron2/wheels/cu102/torch1.5/index.html
 ```
-For 16bit mixed precision (default training setting) you will also need [NVIDIA apex](https://github.com/NVIDIA/apex)
+For 16-bit mixed precision (default training setting) you will also need [NVIDIA apex](https://github.com/NVIDIA/apex)
 ```
 git clone https://github.com/NVIDIA/apex
 pip install -v --no-cache-dir --global-option="--cpp_ext" --global-option="--cuda_ext" ./apex
@@ -40,9 +40,9 @@ For headless rendering with pyrender (used for evaluation) see installation inst
 
 For inference with COLMAP see installation instructions [here](https://colmap.github.io/).
 
-(If you have problems running the code try using the exact versions specified... for example the pytorch-lightning API has not settled yet).
+(If you have problems running the code try using the exact versions specified... for example the PyTorch Lightning API has not settled yet).
 
-## Data Preperation
+## Data Preparation
 #### Sample
 We provide a small [sample scene](https://drive.google.com/file/d/13-D7QNVZjj864E768zJ7IWDDqY6agUES/view?usp=sharing) for easy download and rapid inference.
 Download and extract the data to `DATAROOT`. The directory structure should look like:
@@ -60,14 +60,14 @@ DATAROOT
 │           │   00000002.txt
 │           │   ...
 ```
-Next run our data preperation script which parses the raw data format into our common json format (more info [here](atlas/datasets/README.md))
-(note that we store our derivered data in a seperate folder `METAROOT` to prevent pollution of the original data).
+Next run our data preparation script which parses the raw data format into our common JSON format (more info [here](atlas/datasets/README.md))
+(note that we store our derived data in a separate folder `METAROOT` to prevent pollution of the original data).
 ```
 python prepare_data.py --path DATAROOT --path_meta METAROOT --dataset sample
 ```
 
-#### Scannet
-Download and extract Scannet by following the instructions provided at http://www.scan-net.org/.
+#### ScanNet
+Download and extract ScanNet by following the instructions provided at http://www.scan-net.org/.
 You also need to download the train/val/test splits and the label mapping from https://github.com/ScanNet/ScanNet (Benchmark Tasks).
 The directory structure should look like:
 ```
@@ -91,13 +91,13 @@ DATAROOT
 |   └───scannetv2_train.txt
 |   └───scannetv2_val.txt
 ```
-Next run our data preperation script which parses the raw data format into our common json format (more info [here](atlas/datasets/README.md))
-(note that we store our derivered data in a seperate folder `METAROOT` to prevent pollution of the original data).
+Next run our data preparation script which parses the raw data format into our common JSON format (more info [here](atlas/datasets/README.md))
+(note that we store our derived data in a separate folder `METAROOT` to prevent pollution of the original data).
 This script also generates the ground truth TSDFs using TSDF Fusion.
 ```
 python prepare_data.py --path DATAROOT --path_meta METAROOT --dataset scannet
 ```
-This will take a while (a couple hours on 8 Quadro RTX 6000's)... if you have multiple gpus you can use the `--i` and `--n` flags to run in parallel
+This will take a while (a couple hours on 8 Quadro RTX 6000s)... if you have multiple GPUs you can use the `--i` and `--n` flags to run in parallel
 ```
 python prepare_data.py --path DATAROOT --path_meta METAROOT --dataset scannet --i 0 --n 4 &
 python prepare_data.py --path DATAROOT --path_meta METAROOT --dataset scannet --i 1 --n 4 &
@@ -130,19 +130,19 @@ results/release/semseg/test_final/sample1.npz // tsdf
 results/release/semseg/test_final/sample1_attributes.npz // vertex semseg
 ```
 
-To run on the entire Scannet test set use:
+To run on the entire ScanNet test set use:
 ```
 python inference.py --model results/release/semseg/final.ckpt
 ```
 
 ## Evaluation
-After running inference on Scannet you can run evaluation using:
+After running inference on ScanNet you can run evaluation using:
 ```
 python evaluate.py --model results/release/semseg/test_final/
 ```
 
 Note that `evaluate.py` uses pyrender to render depth maps from the predicted mesh for 2D evaluation.
-If you are using headless rendering you must also set the enviroment variable `PYOPENGL_PLATFORM=osmesa`
+If you are using headless rendering you must also set the environment variable `PYOPENGL_PLATFORM=osmesa`
 (see [pyrender](https://pyrender.readthedocs.io/en/latest/install/index.html) for more details).
 
 You can print the results of a previous evaluation run using
@@ -152,14 +152,14 @@ python visualize_metrics.py --model results/release/semseg/test_final/
 
 
 ## Training
-In addition to downloadinng and prepareing the data (as described above) you will also need to [download](https://drive.google.com/file/d/15x8k-YOs_65N35CJafoJAPiftyX4Lx5w/view?usp=sharing) our pretrained resnet50 weights (ported from [detectron2](https://github.com/facebookresearch/detectron2)) and unnzip it.
+In addition to downloading and preparing the data (as described above) you will also need to [download](https://drive.google.com/file/d/15x8k-YOs_65N35CJafoJAPiftyX4Lx5w/view?usp=sharing) our pretrained ResNet-50 weights (ported from [detectron2](https://github.com/facebookresearch/detectron2)) and unzip it.
 
 Then you can train your own models using `train.py`.
 
 Configuration is controlled via a mix of config.yaml files and command line arguments.
 We provide a few sample config files used in the paper in `configs/`.
 Experiment names are specified by `TRAINER.NAME` and `TRAINER.VERSION`, which default to `atlas` and `default`.
-See config.py for a full list of parameters.
+See `config.py` for a full list of parameters.
 
 ```
 python train.py --config configs/base.yaml TRAINER.NAME atlas TRAINER.VERSION base
@@ -174,18 +174,18 @@ tensorboard --logdir results/
 ```
 
 ## COLMAP Baseline
-We also provide scripts to run inference and evaluataion using COLMAP. Note that you must install [COLMAP](https://colmap.github.io/) (which is included in our docker image).
+We also provide scripts to run inference and evaluation using COLMAP. Note that you must install [COLMAP](https://colmap.github.io/) (which is included in our Docker image).
 
 For inference on the sample scene use
 ```
 python inference_colmap.py --pathout results/colmap --scenes METAROOT/sample/sample1/info.json
 ```
-and for Scannet
+and for ScanNet
 ```
 python inference_colmap.py --pathout results/colmap
 ```
 
-To evaluate Scannet use
+To evaluate ScanNet use
 ```
 python evaluate_colmap.py --pathout results/colmap
 ```
